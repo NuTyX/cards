@@ -88,7 +88,7 @@ MORE INFO
 }
 get_filename() {
 	if [[ $1 =~ ^(http|https|ftp|file)://.*/(.+) ]]; then
-		echo "${ROOTMOUNT}/$PKGMK_SOURCE_DIR/${BASH_REMATCH[2]}"
+		echo "${ROOTDEPOT}/$PKGMK_SOURCE_DIR/${BASH_REMATCH[2]}"
 	else
 		echo $1
 	fi
@@ -179,10 +179,14 @@ create_folders () {
     msg_error "VERSION is not SET"
     exit 1
   fi
-  sudo mkdir -p $ROOT/$VERSION
-  sudo chown -R $(whoami):$(whoami) $ROOT/$VERSION
-  sudo mkdir -p /$ROOTMOUNT/{logs/$(uname -m)/$VERSION,sources,$(uname -m)}
-  sudo chown -R $(whoami):$(whoami) /$ROOTMOUNT
+  sudo mkdir -p $ROOTMYBLD/$VERSION
+  sudo chown -R $(whoami):$(whoami) $ROOTMYBLD/$VERSION
+  sudo mkdir -p $ROOTLOGS
+  sudo mkdir -p $ROOTSOURCES
+  sudo mkdir -p $ROOTDEPOT
+  sudo chown -R $(whoami):$(whoami) $ROOTDEPOT
+  sudo chown -R $(whoami):$(whoami) $ROOTSOURCES
+  sudo chown -R $(whoami):$(whoami) $ROOTLOGS
 }
 ding() {
 PLAY="$(which paplay)"
@@ -198,36 +202,36 @@ rsync_binaries () {
     [ "$COLLECTION" == "${DEPOT_OS}" ] && COLLECTION+="-$VERSION"
   fi
   if [ ! -z ${PARAM[0]} ]; then
-    echo "sudo chown -R $(whoami):$(whoami) $ROOTMOUNT/$(uname -m)/$COLLECTION/${PARAM[0]}.*
-rm $ROOTMOUNT/$(uname -m)/$COLLECTION/${PARAM[0]}.*
+    echo "sudo chown -R $(whoami):$(whoami) $ROOTDEPOT/$COLLECTION/${PARAM[0]}.*
+rm $ROOTDEPOT/$COLLECTION/${PARAM[0]}.*
 rsync $options \
-$URL/$(uname -m)/$COLLECTION/${PARAM[0]}.*  \
-$ROOTMOUNT/$(uname -m)/$COLLECTION/${PARAM[0]}.*
+$URL/$COLLECTION/${PARAM[0]}.*  \
+$ROOTDEPOT/$COLLECTION/${PARAM[0]}.*
 "
     echo -n "  OK ? (y) : "
     answer
-    sudo rm -f $ROOTMOUNT/$(uname -m)/$COLLECTION/${PARAM[0]}.*
+    sudo rm -f $ROOTDEPOT/$(uname -m)/$COLLECTION/${PARAM[0]}.*
     rsync $options \
-$URL/$(uname -m)/$COLLECTION/${PARAM[0]}.* \
-$ROOTMOUNT/$(uname -m)/$COLLECTION/
+$URL/$COLLECTION/${PARAM[0]}.* \
+$ROOTDEPOT/$COLLECTION/
     exit 0
   fi
 
   if [ ! -z $COLLECTION ]; then
     echo "
-sudo mkdir -p $ROOTMOUNT/$(uname -m)/$COLLECTION/
-sudo chown -R $(whoami):$(whoami) $ROOTMOUNT/$(uname -m)/$COLLECTION/
+sudo mkdir -p $ROOTDEPOT/$COLLECTION/
+sudo chown -R $(whoami):$(whoami) $ROOTDEPOT/$COLLECTION/
 rsync $options \
-$URL/$(uname -m)/$COLLECTION/ \
-$ROOTMOUNT/$(uname -m)/$COLLECTION/
+$URL/$COLLECTION/ \
+$ROOTDEPOT/$COLLECTION/
 "
     echo -n "  OK ? (y) : "
     answer
-    sudo mkdir -p $ROOTMOUNT/$(uname -m)/$COLLECTION/
-    sudo chown -R $(whoami):$(whoami) $ROOTMOUNT/$(uname -m)/$COLLECTION/
+    sudo mkdir -p $ROOTDEPOT/$COLLECTION/
+    sudo chown -R $(whoami):$(whoami) $ROOTDEPOT/$COLLECTION/
     rsync $options \
-$URL/$(uname -m)/$COLLECTION/ \
-$ROOTMOUNT/$(uname -m)/$COLLECTION/
+$URL/$COLLECTION/ \
+$ROOTDEPOT/$COLLECTION/
     exit 0
   fi
 }
@@ -353,41 +357,41 @@ interrupted() {
 trap "interrupted" SIGHUP SIGINT SIGQUIT SIGTERM
 umount_all() {
 	for FOLDER in $MOUNT_POINTS ; do
-		if mountpoint -q $ROOT/${VERSION}/${COLLECTION}/${FOLDER}; then
-			sudo umount -R $ROOT/${VERSION}/${COLLECTION}/${FOLDER} || exit 1
+		if mountpoint -q $ROOTMYBLD/${VERSION}/${COLLECTION}/${FOLDER}; then
+			sudo umount -R $ROOTMYBLD/${VERSION}/${COLLECTION}/${FOLDER} || exit 1
 		fi
-        sudo rm -df  $ROOT/${VERSION}/${COLLECTION}/${FOLDER} || exit 1
+        sudo rm -df  $ROOTMYBLD/${VERSION}/${COLLECTION}/${FOLDER} || exit 1
 	done
 }
 remove_all() {
 	for FOLDER in $MOUNT_POINTS; do
-		if [ -d $ROOT/${VERSION}/${COLLECTION}/${FOLDER} ]; then
-		       echo "$ROOT/${VERSION}/${COLLECTION}/${FOLDER} is a directory"
+		if [ -d $ROOTMYBLD/${VERSION}/${COLLECTION}/${FOLDER} ]; then
+		       echo "$ROOTMYBLD/${VERSION}/${COLLECTION}/${FOLDER} is a directory"
 		       exit 1
 		fi
 	done
-	if [ -z $ROOT/${VERSION}/${COLLECTION} ]; then
+	if [ -z $ROOTMYBLD/${VERSION}/${COLLECTION} ]; then
 	       	exit 1
 	fi
-	if [ ! -d $ROOT/${VERSION}/${COLLECTION} ]; then
+	if [ ! -d $ROOTMYBLD/${VERSION}/${COLLECTION} ]; then
 	       	exit 0
 	fi
 	for i in run sys proc dev/pts dev/shm dev; do
-		[ -d $ROOT/${VERSION}/${COLLECTION}/${i} ] || continue
-		mountpoint -q $ROOT/${1}/${i}  || continue
-		sudo umount -R $ROOT/${1}/${i} || exit 1
+		[ -d $ROOTMYBLD/${VERSION}/${COLLECTION}/${i} ] || continue
+		mountpoint -q $ROOTMYBLD/${1}/${i}  || continue
+		sudo umount -R $ROOTMYBLD/${1}/${i} || exit 1
 	done
-	for FOLDER in $ROOT/${VERSION}/${COLLECTION}/* ; do
+	for FOLDER in $ROOTMYBLD/${VERSION}/${COLLECTION}/* ; do
 		[ -d ${FOLDER} ] || continue
 		! mountpoint -q ${FOLDER} || continue
 		sudo rm -r $FOLDER || exit 1
 	done
-	for f in "$(find -L $ROOT/${VERSION}/${COLLECTION}/)"; do
-		[ "$f" == "$ROOT/${VERSION}/${COLLECTION}/" ] && break
+	for f in "$(find -L $ROOTMYBLD/${VERSION}/${COLLECTION}/)"; do
+		[ "$f" == "$ROOTMYBLD/${VERSION}/${COLLECTION}/" ] && break
         rm -i $f
 	done
-    rm -d $ROOT/${VERSION}/${COLLECTION} || exit 1
-	msg_info "$ROOT/${VERSION}/${COLLECTION} cleanup successfully ..."
+    rm -d $ROOTMYBLD/${VERSION}/${COLLECTION} || exit 1
+	msg_info "$ROOTMYBLDs/${VERSION}/${COLLECTION} cleanup successfully ..."
 }
 find_new_packager () {
   newpackager="$(git config user.name) <$(git config user.email)>"
@@ -521,9 +525,11 @@ DEPOT_OS="os"
 [ -z "$VERSION" ] && VERSION="$(cd ${DEPOT_OS} && git branch --show-current)"
 
 [ -f $HOME/.mybld ] && source $HOME/.mybld
-[ -z "$ROOTMOUNT" ] && ROOTMOUNT="$HOME/www/nutyx"
-[ -z "$ROOT" ] && ROOT="$HOME/mybld"
-[ -z "$URL" ] && URL="rsync://download.nutyx.org/nutyx"
+[ -z "$ROOTDEPOT" ] && ROOTDEPOT="$HOME/www/nutyx/$(uname -m)"
+[ -z "$ROOTLOGS" ] && ROOTLOGS="$HOME/www/nutyx/logs/$(uname -m)/${VERSION}"
+[ -z "$ROOTSOURCES" ] && ROOTSOURCES="$HOME/www/nutyx/sources"
+[ -z "$ROOTMYBLD" ] && ROOTMYBLD="$HOME/mybld"
+[ -z "$URL" ] && URL="rsync://download.nutyx.org/nutyx/$(uname -m)"
 [ -z "$EDITOR" ] && EDITOR="vi"
 
 GIT_PROJ=$(pwd)
@@ -568,7 +574,6 @@ fi
 [ -z "$COLLECTION" ] && msg_error "collection ${2} not found"
 [ -z "$COLLECTION" ] && exit 1
 
-
 if [ ! -d ${COLLECTION}/.git ]; then
   msg_error "No Git project found in '"$GIT_PROJ/${COLLECTION}"', The '.git' folder doen't exist."
   exit 1
@@ -612,10 +617,10 @@ if [ "$GITC" != "no" ]; then
     git $GITC
     exit 0
 fi
-if [[ -d "$ROOT/${VERSION}/${COLLECTION}" && "$CLEANUP" != "yes" ]]; then
+if [[ -d "$ROOTMYBLD/${VERSION}/${COLLECTION}" && "$CLEANUP" != "yes" ]]; then
   mount | grep /"${VERSION}/${COLLECTION}"
-  msg_error "$ROOT/${VERSION}/${COLLECTION} exist ..."
-  echo -n "Safety cleanup of $ROOT/${VERSION}/${COLLECTION} ? : "
+  msg_error "$ROOTMYBLD/${VERSION}/${COLLECTION} exist ..."
+  echo -n "Safety cleanup of $ROOTMYBLD/${VERSION}/${COLLECTION} ? : "
   answer
   CLEANUP="auto"
 fi
@@ -656,14 +661,14 @@ if [ -z ${PACKAGES_LIST} ]; then
  fi
 fi
 # check if VERSION folder exist
-if ! [ -d "$ROOT/$VERSION" ]; then
-  msg_error "$ROOT/$VERSION folder not exist."
+if ! [ -d "$ROOTMYBLD/$VERSION" ]; then
+  msg_error "$ROOTMYBLD/$VERSION folder not exist."
   exit 1
 fi
 
 # check if VERSION is own by me
-if ! [ -O "$ROOT/$VERSION" ]; then
-  msg_info "$ROOT/$VERSION is not own by $(whoami)"
+if ! [ -O "$ROOTMYBLD/$VERSION" ]; then
+  msg_info "$ROOTMYBLD/$VERSION is not own by $(whoami)"
   exit 1
 fi
 
@@ -718,8 +723,8 @@ $CARDS_CONF
         GIT Project: $GIT_PROJ
             VERSION: $VERSION
               DEVEL: $DEVEL
-          ROOTMOUNT: $ROOTMOUNT
-running the command: sudo KERNEL=\"NONE\" LFS=\"$ROOT/${VERSION}/${COLLECTION}\" \
+          ROOTDEPOT: $ROOTDEPOT
+running the command: sudo KERNEL=\"NONE\" LFS=\"$ROOTMYBLD/${VERSION}/${COLLECTION}\" \
 DEPOT=\"/DEPOT\" DEVEL=\"$DEVEL\" VERSION=\"$VERSION\" install-nutyx $QUIET
 "
 fi
@@ -774,11 +779,11 @@ if [ "$CONFIRM" == "yes" ]; then
 fi
 
 ##### Main Config files ######
-mkdir -p "$ROOT/${VERSION}/${COLLECTION}/etc" || exit 1
-echo "$PKGMK_CONF" > $ROOT/$VERSION/$COLLECTION/etc/pkgmk.conf
-echo "$CARDS_CONF" > $ROOT/$VERSION/$COLLECTION/etc/cards.conf
+mkdir -p "$ROOTMYBLD/${VERSION}/${COLLECTION}/etc" || exit 1
+echo "$PKGMK_CONF" > $ROOTMYBLD/$VERSION/$COLLECTION/etc/pkgmk.conf
+echo "$CARDS_CONF" > $ROOTMYBLD/$VERSION/$COLLECTION/etc/cards.conf
 ##############################
-. $ROOT/$VERSION/$COLLECTION/etc/pkgmk.conf
+. $ROOTMYBLD/$VERSION/$COLLECTION/etc/pkgmk.conf
 
 if [ -z "$PACKAGES_LIST" ]; then
    if [ ! -z "${PARAM[1]}" ]; then
@@ -862,50 +867,49 @@ if [ "$CHECK" == "yes" ]; then
    msg_info "Found all the source files"
    exit 0
 fi
-DEPOT_ROOT="nutyx/$(uname -m)"
-mkdir -p $ROOT/${VERSION}/${COLLECTION}/DEPOT || error "cannot create $ROOT/${VERSION}/${COLLECTION}/DEPOT directory"
-if [ -d ${ROOTMOUNT}/${DEPOT_ROOT} ]; then
-  sudo mount --bind ${ROOTMOUNT}/${DEPOT_ROOT} $ROOT/${VERSION}/${COLLECTION}/DEPOT || \
-  error "mounting ${ROOTMOUNT}/$(uname -m)"
+mkdir -p $ROOTMYBLD/${VERSION}/${COLLECTION}/DEPOT || error "cannot create $ROOTMYBLD/${VERSION}/${COLLECTION}/DEPOT directory"
+if [ -d ${ROOTDEPOT} ]; then
+  sudo mount --bind ${ROOTDEPOT} $ROOTMYBLD/${VERSION}/${COLLECTION}/DEPOT || \
+  error "mounting ${ROOTDEPOT}"
   if [ -z "${PARAM[0]}" ]; then
-     if [ ! -f $ROOT/${VERSION}/${COLLECTION}/DEPOT/${COLLECTION}/.REPO ]; then
-        sudo mkdir -p $ROOT/${VERSION}/${COLLECTION}/DEPOT
-        sudo touch    $ROOT/${VERSION}/${COLLECTION}/DEPOT/${COLLECTION}/.REPO
+     if [ ! -f $ROOTMYBLD/${VERSION}/${COLLECTION}/DEPOT/${COLLECTION}/.REPO ]; then
+        sudo mkdir -p $ROOTMYBLD/${VERSION}/${COLLECTION}/DEPOT
+        sudo touch    $ROOTMYBLD/${VERSION}/${COLLECTION}/DEPOT/${COLLECTION}/.REPO
      fi
   fi
 else
-  error "${ROOTMOUNT}/${DEPOT_ROOT} not exist."
+  error "${ROOTDEPOT} not exist."
 fi
 
 MOUNT_POINTS="DEPOT"
 
-mkdir -p $ROOT/${VERSION}/${COLLECTION}/LOGS
-if [ -d ${ROOTMOUNT}/logs/$(uname -m)/${VERSION} ];then
-  sudo mount --bind ${ROOTMOUNT}/logs/$(uname -m)/${VERSION} $ROOT/${VERSION}/${COLLECTION}/LOGS || \
-  error "mounting ${ROOTMOUNT}/logs/$(uname -m)/${VERSION}"
+mkdir -p $ROOTMYBLD/${VERSION}/${COLLECTION}/LOGS
+if [ -d ${ROOTLOGS} ];then
+  sudo mount --bind ${ROOTLOGS} $ROOTMYBLD/${VERSION}/${COLLECTION}/LOGS || \
+  error "mounting ${ROOTLOGS}"
 else
-  error "${ROOTMOUNT}/logs/$(uname -m)/${VERSION} not existing"
+  error "${ROOTLOGS} not existing"
 fi
 MOUNT_POINTS="$MOUNT_POINTS LOGS"
 
-mkdir -p $ROOT/${VERSION}/${COLLECTION}/sources || error "/${VERSION}/${COLLECTION} not existing"
-if [ -d ${ROOTMOUNT}/sources ]; then
-  sudo mount --bind ${ROOTMOUNT}/sources $ROOT/${VERSION}/${COLLECTION}/sources || \
-  error "Cannot mount ${ROOTMOUNT}/sources"
+mkdir -p $ROOTMYBLD/${VERSION}/${COLLECTION}/sources || error "/${VERSION}/${COLLECTION} not existing"
+if [ -d ${ROOTSOURCES} ]; then
+  sudo mount --bind ${ROOTSOURCES} $ROOTMYBLD/${VERSION}/${COLLECTION}/sources || \
+  error "Cannot mount ${ROOTSOURCES}"
 else
-  error "${ROOTMOUNT}/sources not existing"
+  error "${ROOTSOURCES} not existing"
 fi
 MOUNT_POINTS="$MOUNT_POINTS sources"
 
-mkdir -p $ROOT/${VERSION}/${COLLECTION}/$GIT
+mkdir -p $ROOTMYBLD/${VERSION}/${COLLECTION}/$GIT
 
-sudo mount --bind ${GIT_PROJ} $ROOT/${VERSION}/${COLLECTION}/$GIT || \
+sudo mount --bind ${GIT_PROJ} $ROOTMYBLD/${VERSION}/${COLLECTION}/$GIT || \
 error "Cannot mount ${GIT_PROJ}"
 
 MOUNT_POINTS="$MOUNT_POINTS $GIT"
 
-sudo KERNEL="NONE" LFS="$ROOT/${VERSION}/${COLLECTION}" DEPOT="/DEPOT" DEVEL="$DEVEL" VERSION="$VERSION" install-nutyx $QUIET|| \
-error "sudo KERNEL=\"NONE\" LFS=\"$ROOT/${VERSION}/${COLLECTION}\" DEPOT=\"/DEPOT\" \
+sudo KERNEL="NONE" LFS="$ROOTMYBLD/${VERSION}/${COLLECTION}" DEPOT="/DEPOT" DEVEL="$DEVEL" VERSION="$VERSION" install-nutyx $QUIET|| \
+error "sudo KERNEL=\"NONE\" LFS=\"$ROOTMYBLD/${VERSION}/${COLLECTION}\" DEPOT=\"/DEPOT\" \
 DEVEL=\"$DEVEL\" VERSION=\"$VERSION\" install-nutyx $QUIET"
 
 umount_all
