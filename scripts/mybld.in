@@ -198,40 +198,37 @@ $PLAY /usr/share/sounds/cards/ding.wav &
 }
 rsync_binaries () {
   local options="-avd --no-r --delete"
-  if [ "$VERSION" != "${STABLE_OS}" ]; then
-    [ "$COLLECTION" == "${DEPOT_OS}" ] && COLLECTION+="-$VERSION"
-  fi
   if [ ! -z ${PARAM[0]} ]; then
-    echo "sudo chown -R $(whoami):$(whoami) $ROOTDEPOT/$COLLECTION/${PARAM[0]}.*
-rm $ROOTDEPOT/$COLLECTION/${PARAM[0]}.*
+    echo "sudo chown -R $(whoami):$(whoami) $ROOTDEPOT/${REPO_COLLECTION}/${PARAM[0]}.*
+rm $ROOTDEPOT/${REPO_COLLECTION}/${PARAM[0]}.*
 rsync $options \
-$URL/$COLLECTION/${PARAM[0]}.*  \
-$ROOTDEPOT/$COLLECTION/${PARAM[0]}.*
+$URL/${REPO_COLLECTION}/${PARAM[0]}.*  \
+$ROOTDEPOT/${REPO_COLLECTION}/${PARAM[0]}.*
 "
     echo -n "  OK ? (y) : "
     answer
-    sudo rm -f $ROOTDEPOT/$COLLECTION/${PARAM[0]}.*
+    sudo rm -f $ROOTDEPOT/${REPO_COLLECTION}/${PARAM[0]}.*
     rsync $options \
-$URL/$COLLECTION/${PARAM[0]}.* \
-$ROOTDEPOT/$COLLECTION/
+$URL/${REPO_COLLECTION}/${PARAM[0]}.* \
+$ROOTDEPOT/${REPO_COLLECTION}/
     exit 0
   fi
 
   if [ ! -z $COLLECTION ]; then
     echo "
-sudo mkdir -p $ROOTDEPOT/$COLLECTION/
-sudo chown -R $(whoami):$(whoami) $ROOTDEPOT/$COLLECTION/
+sudo mkdir -p $ROOTDEPOT/${REPO_COLLECTION}/
+sudo chown -R $(whoami):$(whoami) $ROOTDEPOT/${REPO_COLLECTION}/
 rsync $options \
-$URL/$COLLECTION/ \
-$ROOTDEPOT/$COLLECTION/
+$URL/${REPO_COLLECTION}/ \
+$ROOTDEPOT/${REPO_COLLECTION}/
 "
     echo -n "  OK ? (y) : "
     answer
-    sudo mkdir -p $ROOTDEPOT/$COLLECTION/
-    sudo chown -R $(whoami):$(whoami) $ROOTDEPOT/$COLLECTION/
+    sudo mkdir -p $ROOTDEPOT/${REPO_COLLECTION}/
+    sudo chown -R $(whoami):$(whoami) $ROOTDEPOT/${REPO_COLLECTION}/
     rsync $options \
-$URL/$COLLECTION/ \
-$ROOTDEPOT/$COLLECTION/
+$URL/${REPO_COLLECTION}/ \
+$ROOTDEPOT/${REPO_COLLECTION}/
     exit 0
   fi
 }
@@ -471,10 +468,6 @@ find_collection () {
   [ -z $COLLECTION ] || unset PARAM
 }
 setup_pkgmk_conf() {
-if [ "$VERSION" != "${STABLE_OS}" ]; then
-   [ "$COLLECTION" == "${DEPOT_OS}" ] && _COLLECTION+="$COLLECTION-$VERSION"
-fi
-
 [ -z  "$PKGMK_GROUPS" ] && PKGMK_GROUPS="devel man doc service"
 [ -z  "$PKGMK_KEEP_SOURCES" ] && PKGMK_KEEP_SOURCES="yes"
 [ -z  "$PKGMK_WORK_DIR" ] && PKGMK_WORK_DIR="/tmp/work"
@@ -500,7 +493,7 @@ PKGMK_IGNORE_RUNTIMEDEPS="no"'
 PKGMK_LOCALES=($PKGMK_LOCALES)
 PKGMK_KEEP_SOURCES=\"$PKGMK_KEEP_SOURCES\"
 PKGMK_WORK_DIR=\"$PKGMK_WORK_DIR\"
-PKGMK_PACKAGE_DIR=\"/DEPOT/${_COLLECTION}\"
+PKGMK_PACKAGE_DIR=\"/DEPOT/${REPO_COLLECTION}\"
 PKGMK_GROUPS=($PKGMK_GROUPS)
 PKGMK_COMPRESSION_OPTS=\"$PKGMK_COMPRESSION_OPTS\"
 PKGMK_COMPRESS_PACKAGE=\"$PKGMK_COMPRESS_PACKAGE\"
@@ -577,6 +570,13 @@ fi
 [ -z "$COLLECTION" ] && find_collection
 [ -z "$COLLECTION" ] && msg_error "collection ${2} not found"
 [ -z "$COLLECTION" ] && exit 1
+
+REPO_COLLECTION="$COLLECTION"
+
+if [ "$VERSION" != "${STABLE_OS}" ]; then
+   [ "$COLLECTION" == "${DEPOT_OS}" ] && REPO_COLLECTION+="-$VERSION"
+fi
+
 
 if [ ! -d ${COLLECTION}/.git ]; then
   msg_error "No Git project found in '"$GIT_PROJ/${COLLECTION}"', The '.git' folder doen't exist."
@@ -871,14 +871,15 @@ if [ "$CHECK" == "yes" ]; then
    msg_info "Found all the source files"
    exit 0
 fi
-mkdir -p $ROOTMYBLD/${VERSION}/${COLLECTION}/DEPOT || error "cannot create $ROOTMYBLD/${VERSION}/${COLLECTION}/DEPOT directory"
+mkdir -p $ROOTMYBLD/${VERSION}/${COLLECTION}/DEPOT || \
+error "cannot create $ROOTMYBLD/${VERSION}/${COLLECTION}/DEPOT directory"
 if [ -d ${ROOTDEPOT} ]; then
   sudo mount --bind ${ROOTDEPOT} $ROOTMYBLD/${VERSION}/${COLLECTION}/DEPOT || \
   error "mounting ${ROOTDEPOT}"
   if [ -z "${PARAM[0]}" ]; then
-     if [ ! -f $ROOTMYBLD/${VERSION}/${COLLECTION}/DEPOT/${COLLECTION}/.REPO ]; then
-        sudo mkdir -p $ROOTMYBLD/${VERSION}/${COLLECTION}/DEPOT
-        sudo touch    $ROOTMYBLD/${VERSION}/${COLLECTION}/DEPOT/${COLLECTION}/.REPO
+     if [ ! -f $ROOTMYBLD/${VERSION}/${COLLECTION}/DEPOT/${REPO_COLLECTION}/.REPO ]; then
+        sudo mkdir -p $ROOTMYBLD/${VERSION}/${COLLECTION}/DEPOT/${REPO_COLLECTION}
+        sudo touch    $ROOTMYBLD/${VERSION}/${COLLECTION}/DEPOT/${REPO_COLLECTION}/.REPO
      fi
   fi
 else
