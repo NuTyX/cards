@@ -20,7 +20,7 @@ void search::parse(){
 
 
     for (auto i : config.dirUrl()) {
-        std::string s = i.depot + "/" + i.collection + PKG_REPO_META;
+        std::string s = i.depot + PKG_REPO_META;
 
         fd = open(s.c_str(),O_RDONLY);
 
