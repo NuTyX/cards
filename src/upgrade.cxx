@@ -33,7 +33,9 @@ upgrade::upgrade(const CardsArgumentParser& argParser,
 	if (m_argParser.isSet(CardsArgumentParser::OPT_NO_PROGRESS))
 		m_progress = false;
 
-	if (m_diff.ratio() > 20) {
+	if ((m_diff.ratio() > 20) &&
+		! m_argParser.isSet(CardsArgumentParser::OPT_DOWNLOAD_ONLY) &&
+		! m_argParser.isSet(CardsArgumentParser::OPT_DOWNLOAD_READY)) {
 		if(!m_argParser.isSet(CardsArgumentParser::OPT_PROCEED)) {
 			m_diff.showInfo(false);
 			std::cout << std::endl
@@ -118,20 +120,19 @@ int upgrade::Isdownload()
 	std::string packageFileName;
 	for (auto i : m_ListOfPackagesToUpdate) {
 		packageFileName = m_pkgrepo.fileName(i.first);
-		m_pkgrepo.checkHash(packageFileName);
-		if (!m_pkgrepo.checkHash(i.first))
+		if (!m_pkgrepo.checkHash(packageFileName))
 			return EXIT_FAILURE;
 	}
-
-return EXIT_SUCCESS;
+	return EXIT_SUCCESS;
 }
 void upgrade::upgradePackages()
 {
-	if (m_argParser.isSet(CardsArgumentParser::OPT_DOWNLOAD_ONLY))
-		return;
 
 	for (auto i : m_ListOfPackagesToUpdate)
 		m_pkgrepo.generateDependencies(i);
+
+	if (m_argParser.isSet(CardsArgumentParser::OPT_DOWNLOAD_ONLY))
+		return;
 
 	for (auto i : m_pkgrepo.getDependenciesList()) {
 		m_packageArchiveName = m_pkgrepo.dirName(i.first)
