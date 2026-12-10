@@ -305,8 +305,8 @@ remove_source() {
 }
 unpack_source() {
 	local FILE LOCAL_FILENAME COMMAND
-
 	for FILE in ${source[@]}; do
+		cd ${PKGMK_ROOT}
 		LOCAL_FILENAME="$(get_filename $FILE)"
 		case $LOCAL_FILENAME in
 			*.tar|*.tar.gz|*.tar.Z|*.tgz|*.tar.bz2|*.tbz2|*.tar.xz|*.txz|*.tar.lzma|*.zip|*.tar.zst|*.rpm|*.tar.lz|*.7z|*.deb)
