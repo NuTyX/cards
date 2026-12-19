@@ -677,7 +677,7 @@ if ! [ -O "$ROOTMYBLD/$VERSION" ]; then
 fi
 
 setup_cards_conf
-DEVEL="localedef -i C -f UTF-8 C.UTF-8 && cd /$GIT $PAUSE"
+DEVEL="cd /$GIT $PAUSE"
 
 if [ -z $MANUAL ]; then
   DEVEL+="&& cards create"
