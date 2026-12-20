@@ -6,19 +6,18 @@ namespace cards {
 const std::string sync::DEFAULT_PKG_REPO = ".REPO";
 const std::string sync::DEFAULT_PKG_FILES = ".FILES";
 
-sync::sync(const std::string& configFileName,
-		const bool& progress)
+sync::sync(const CardsArgumentParser& argParser,
+	const std::string& configFileName)
 	: m_root("/")
+	, m_argParser(argParser)
 	, m_configFile(configFileName)
 	, m_config(m_root + m_configFile)
-	, m_progress(progress)
 {
     m_pkgRepoFile = DEFAULT_PKG_REPO;
     m_pkgFilesFile = DEFAULT_PKG_FILES;
-	run();
-
+	if (!m_argParser.isSet(CardsArgumentParser::OPT_NO_SYNC))
+		run();
 }
-
 void sync::run() 
 {
 	fileToDownload destinationFile;
@@ -41,7 +40,7 @@ void sync::run()
 		destinationFiles.push_back(destinationFile);
 	}
 
-	cards::dwl(destinationFiles, m_progress);
+	cards::dwl(destinationFiles, !m_argParser.isSet(CardsArgumentParser::OPT_NO_PROGRESS));
 
 	for (auto file : destinationFiles) {
 		if (file.fileName == PUBLICKEY )
@@ -49,7 +48,7 @@ void sync::run()
 
 		uncompress(file.dirName + file.fileName);
 	}
-	if (m_progress)
+	if (!m_argParser.isSet(CardsArgumentParser::OPT_NO_PROGRESS))
 		std::cout << std::endl;
 }
 void sync::uncompress(const std::string& fileName)

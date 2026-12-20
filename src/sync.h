@@ -4,6 +4,7 @@
 
 #include "conf.h"
 #include "dwl.h"
+#include "cards_argument_parser.h"
 
 #include <zstd.h>
 
@@ -14,14 +15,15 @@ class sync
 	std::string m_pkgFilesFile;
 	std::string m_root;
 	std::string m_configFile;
-	bool        m_progress;
 
-	cards::conf                 m_config;
+	cards::conf m_config;
+	const CardsArgumentParser& m_argParser;
+
 	void        uncompress(const std::string& fileName);
 
 public:
-	sync(const std::string& configFileName,
-		const bool& progress);
+	sync(const CardsArgumentParser& argParser,
+		const std::string& configFileName);
 
 	void        run();
 

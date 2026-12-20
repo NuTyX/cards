@@ -175,7 +175,7 @@ int main(int argc, char** argv)
                 string s = "";
                 throw runtime_error(s + _(" only root can install / sync / purge / upgrade / remove packages"));
             }
-            cards::sync sync(configFile, !cardsArgPars.isSet(CardsArgumentParser::OPT_NO_PROGRESS));
+            cards::sync sync(cardsArgPars, configFile);
             return EXIT_SUCCESS;
         }
         case ArgParser::CMD_KEYS: {
