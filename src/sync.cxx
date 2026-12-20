@@ -15,8 +15,7 @@ sync::sync(const std::string& configFileName,
 {
     m_pkgRepoFile = DEFAULT_PKG_REPO;
     m_pkgFilesFile = DEFAULT_PKG_FILES;
-	if (!getuid())
-		run();
+	run();
 
 }
 
