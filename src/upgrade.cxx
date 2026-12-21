@@ -15,7 +15,12 @@ upgrade::upgrade(const CardsArgumentParser& argParser,
 		m_root = m_argParser.getOptionValue(CardsArgumentParser::OPT_ROOT);
 
 	if (m_argParser.isSet(CardsArgumentParser::OPT_CHECK)) {
-		if (m_diff.size() > 0)
+		if (m_diff.packagesOutOfDate()+
+			m_diff.packagesObsolet()  +
+			m_diff.packagesNew()      +
+			m_diff.packagesReplace()  +
+			m_diff.packagesNewBuild() +
+			m_diff.packagesConflict() > 0)
 			std::cout << "yes\n";
 		else
 			std::cout << "no\n";

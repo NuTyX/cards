@@ -293,6 +293,9 @@ const unsigned int diff::packagesOutOfDate() {
 const unsigned int diff::packagesNewBuild() {
 	return m_packagesNewBuild;
 }
+const unsigned int diff::packagesNew() {
+	return m_packagesNew;
+}
 const unsigned int diff::packagesUnMaint() {
 	return m_packagesUnMaint;
 }
