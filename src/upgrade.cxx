@@ -69,8 +69,13 @@ upgrade::upgrade(const CardsArgumentParser& argParser,
 		m_actualError = cards::ERROR_ENUM_CANNOT_FIND_DEPOT;
 		treatErrors("");
 	}
+	//TODO
+	//This check must be done before when diff is running
+	//Here it's already to late for cards upgrade --download-only
+	//The missing subpackage are not in the pipe.
 	for (auto j : m_config.groups()) {
 		for (auto i : m_listOfPackages) {
+			// We don't want to check subpackage that are already installed.
 			if (!i.second.group().empty())
 				continue;
 
