@@ -28,7 +28,7 @@ INSTALL_DATA = $(INSTALL) -m 644
 INSTALL_DIR  = $(INSTALL) -d
 
 
-VERSION = 3.8-rc3
+VERSION = 3.8.0
 
 NAME = cards-$(VERSION)
 
