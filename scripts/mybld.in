@@ -507,6 +507,10 @@ depot /DEPOT"
       CARDS_CONF+="
 collection $COLLECTION"
   fi
+  if [ "${VERSION}" != "${OS_STABLE}" ]; then
+      CARDS_CONF+="
+RELEASE_TYPE ${VERSION}"
+  fi
   CARDS_CONF+="
 logdir /LOGS"
 }
