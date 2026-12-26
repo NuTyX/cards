@@ -1392,8 +1392,8 @@ main() {
 
 	COLLECTION="$(basename $(dirname $PKGMK_ROOT))"
 	if [ -z $PKGMK_COLLECTIONS ]; then
-		if [ $COLLECTION != "nlos" ]; then
-			PKGMK_COLLECTIONS=(nlos $COLLECTION)
+		if [ $COLLECTION != "os" ]; then
+			PKGMK_COLLECTIONS=(os $COLLECTION)
 		else
 			PKGMK_COLLECTIONS=($COLLECTION)
 		fi
