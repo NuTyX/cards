@@ -507,7 +507,7 @@ depot /DEPOT"
       CARDS_CONF+="
 collection $COLLECTION"
   fi
-  if [ "${VERSION}" != "${OS_STABLE}" ]; then
+  if [ "${VERSION}" != "${STABLE_OS}" ]; then
       CARDS_CONF+="
 RELEASE_TYPE ${VERSION}"
   fi
