@@ -5,7 +5,6 @@
 #include "www/menu_webcards.h"
 
 using namespace std;
-using namespace sql;
 
 std::vector<std::string> parseHTMLDelimitedList
 (const std::vector<std::string>& text,
@@ -155,7 +154,7 @@ string::size_type parseArguments(arguments_t &arguments)
 	if ( arguments.packageSystem.size() == 0)
 		arguments.packageSystem="all";
 	if ( arguments.packageBranch.size() == 0)
-		arguments.packageBranch="systemd";
+		arguments.packageBranch="stable";
 	if ( arguments.type.size() == 0)
 		arguments.type="pkg";
 	return pos;
@@ -182,15 +181,15 @@ void searchpkg(contentInfo_t &contentInfo, arguments_t &arguments)
 	contentInfo.text.push_back( "      <h4>Branch</h4>");
 	contentInfo.text.push_back( "     <td>");
 
-	if ( arguments.packageBranch == "systemd" )
-		contentInfo.text.push_back( "      <input type=\"radio\" name=\"branch\" value=\"systemd\" checked=\"checked\" /> systemd");
+	if ( arguments.packageBranch == "stable" )
+		contentInfo.text.push_back( "      <input type=\"radio\" name=\"branch\" value=\"stable\" checked=\"checked\" /> stable");
 	else
-		contentInfo.text.push_back( "      <input type=\"radio\" name=\"branch\" value=\"systemd\" /> systemd");
+		contentInfo.text.push_back( "      <input type=\"radio\" name=\"branch\" value=\"stable\" /> stable");
 	contentInfo.text.push_back( "     <br>");
-	if ( arguments.packageBranch == "testingd" )
-		contentInfo.text.push_back( "      <input type=\"radio\" name=\"branch\" value=\"testingd\" checked=\"checked\"/> testingd");
+	if ( arguments.packageBranch == "testing" )
+		contentInfo.text.push_back( "      <input type=\"radio\" name=\"branch\" value=\"testing\" checked=\"checked\"/> testing");
 	else
-		contentInfo.text.push_back( "      <input type=\"radio\" name=\"branch\" value=\"testingd\" /> testingd");
+		contentInfo.text.push_back( "      <input type=\"radio\" name=\"branch\" value=\"testing\" /> testing");
 	contentInfo.text.push_back( "     <br>");
 	if ( arguments.packageBranch == "all" )
 		contentInfo.text.push_back( "      <input type=\"radio\" name=\"branch\" value=\"all\" checked=\"checked\"/> all" );
@@ -228,18 +227,18 @@ void searchpkg(contentInfo_t &contentInfo, arguments_t &arguments)
 }
 void sideBar( const char *forum)
 {
-	std::cout << "      <td class=\"forum\">\n"
-		<< "       <h1 class=\"forum\">Forum</h1>"
-		<< std::endl;
-	mysql forumDB("content/.mysql.conf");
-	forumDB.lastPosts(forum);
-	std::cout << "</td>\n";
+
+//	std::cout << "      <td class=\"forum\">\n"
+//		<< "       <h1 class=\"forum\">Forum</h1>"
+//		<< std::endl;
+//	mysql forumDB("content/.mysql.conf");
+//	forumDB.lastPosts(forum);
+//	std::cout << "</td>\n";
 }
 void postedMessages ( const char *forum, const char *boardId)
 {
-/*		mysql forumDB("content/.mysql.conf");
-		forumDB.lastPosts(forum,boardId,10);
-*/
+//		mysql forumDB("content/.mysql.conf");
+//		forumDB.lastPosts(forum,boardId,10);
 }
 void lastUpdate(std::string& date)
 {
@@ -359,8 +358,7 @@ contentInfo_t getFormatedBinaryPackageList(arguments_t &arguments)
 	searchpkg(contentInfo,arguments);
 	contentInfo.text.push_back("<table>");
 	contentInfo.text.push_back("  <tr class=\"header\">");
-	contentInfo.text.push_back("  <td>SYSTEM</td><td>BRANCH</td>\
-<td>COLLECTION</td>\
+	contentInfo.text.push_back("  <td>BRANCH</td><td>COLLECTION</td>\
 <td>NAME</td>\
 <td>VERSION</td>\
 <td>DESCRIPTION</td>\

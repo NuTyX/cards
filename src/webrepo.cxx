@@ -32,17 +32,17 @@ void webrepo::parse() {
         if (pos != std::string::npos) 
 		version = stripWhiteSpace(i.depot.substr(pos+1));
 
-        if (version == "systemd") {
+        if (version == "stable") {
             info.system("systemd");
-            info.branch("systemd");
+            info.branch("stable");
         }
         if (version == "rolling") {
             info.system("sys-v");
             info.branch("rolling");
         }
-        if (version == "testingd"){
+        if (version == "testing"){
             info.system("systemd");
-            info.branch("testingd");
+            info.branch("testing");
         }
         if (version == "testing") {
             info.system("sys-v");

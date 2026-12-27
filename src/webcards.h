@@ -2,7 +2,6 @@
 
 #pragma once
 
-#include "mysql.h"
 #include "webrepo.h"
 
 #include <ctime>
@@ -10,15 +9,13 @@
 #include <chrono>
 
 #define INSERTPACKAGE(basename, name) listOfPackages.insert("<td>" \
-+ i.second.system() + "</td>" \
-+ "<td>" + i.second.branch() + "</td>"  \
++ i.second.branch() + "</td>"  \
 + "<td>" + i.second.collection() + "</td>" \
-+ "<td> <a href=\"https://github.com/NuTyX/" + i.second.system() \
-+ "/tree/" + i.second.branch() + "/" \
-+ i.second.collection() + "/" + basename + "\">" + name + "</a></td>" \
-+ "<td> <a href=\"https://github.com/NuTyX/" + i.second.system() \
++ "<td> <a href=\"https://github.com/NuTyX/" + i.second.collection() \
++ "/tree/" + i.second.branch() + "/" + basename + "\">" + name + "</a></td>" \
++ "<td> <a href=\"https://github.com/NuTyX/" + i.second.collection() \
 + "/commits/" + i.second.branch() + "/" \
-+ i.second.collection() + "/" + basename + "\">" + i.second.version() + "-" + itos(i.second.release()) + "</a></td>" \
++ basename + "\">" + i.second.version() + "-" + itos(i.second.release()) + "</a></td>" \
 + "<td>" + i.second.description() + "</td>" \
 + "<td>" + getDateFromEpoch(i.second.build()) + "</td>")
 

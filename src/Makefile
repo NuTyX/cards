@@ -90,7 +90,6 @@ WEBOBJECTS = pkg.o \
 	file_utils.o \
 	conf.o \
 	string_utils.o \
-	mysql.o \
 	webrepo.o \
 	webcards.o
 
