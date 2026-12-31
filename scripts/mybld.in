@@ -87,11 +87,11 @@ MORE INFO
 '|more
 }
 get_filename() {
-	if [[ $1 =~ ^(http|https|ftp|file)://.*/(.+) ]]; then
-		echo "${ROOTDEPOT}/$PKGMK_SOURCE_DIR/${BASH_REMATCH[2]}"
-	else
-		echo $1
-	fi
+   if [[ $1 =~ ^(http|https|ftp|file)://.*/(.+) ]]; then
+      echo "${ROOTDEPOT}/$PKGMK_SOURCE_DIR/${BASH_REMATCH[2]}"
+   else
+      echo $1
+   fi
 }
 check_download_sources() {
 	local FILE LOCAL_FILENAME
@@ -111,7 +111,6 @@ check_download_sources() {
 					fi
 			fi
 		fi
-
 	done
 }
 generate_Pkgfile() {
@@ -364,15 +363,32 @@ umount_all() {
          sudo umount -R $ROOTMYBLD/${COLLECTION}/${FOLDER} || exit 1
       fi
       if [ -d "$ROOTMYBLD/${COLLECTION}/${FOLDER}" ]; then
-         sudo rm -dv  $ROOTMYBLD/${COLLECTION}/${FOLDER} || exit 1
+         sudo rm -d  $ROOTMYBLD/${COLLECTION}/${FOLDER} || exit 1
       fi
    done
 }
 remove_all() {
+   for i in run sys proc dev/pts dev/shm dev; do
+      [ -d $ROOTMYBLD/${COLLECTION}/${i} ] || continue
+      if [ ! -z "${1}" ]; then
+         mountpoint -q $ROOTMYBLD/${1}/${i}  || continue
+         sudo umount -R $ROOTMYBLD/${1}/${i} || exit 1
+      fi
+   done
+   for FOLDER in opt tmp run var boot usr bin lib lib64 etc mnt srv root dev; do
+      if [ -d $ROOTMYBLD/${COLLECTION}/${FOLDER} ]; then
+         sudo rm -r $ROOTMYBLD/${COLLECTION}/$FOLDER || exit 1
+      fi
+   done
    for FOLDER in $MOUNT_POINTS; do
       if [ -d $ROOTMYBLD/${COLLECTION}/${FOLDER} ]; then
-         echo "$ROOTMYBLD/${COLLECTION}/${FOLDER} is a directory"
+         msg_error "$ROOTMYBLD/${COLLECTION}/${FOLDER} is a directory"
          exit 1
+      fi
+   done
+   for FOLDER in tmp proc sys mybld DEPOT; do
+      if [ -d $ROOTMYBLD/${COLLECTION}/${FOLDER} ]; then
+         sudo rm -d $ROOTMYBLD/${COLLECTION}/$FOLDER || exit 1
       fi
    done
    if [ -z $ROOTMYBLD/${COLLECTION} ]; then
@@ -381,23 +397,11 @@ remove_all() {
    if [ ! -d $ROOTMYBLD/${COLLECTION} ]; then
       exit 0
    fi
-   for i in run sys proc dev/pts dev/shm dev; do
-      [ -d $ROOTMYBLD/${COLLECTION}/${i} ] || continue
-      if [ ! -z "${1}" ]; then
-         mountpoint -q $ROOTMYBLD/${1}/${i}  || continue
-         sudo umount -R $ROOTMYBLD/${1}/${i} || exit 1
-      fi
-   done
-   for FOLDER in $ROOTMYBLD/${COLLECTION}/* ; do
-      [ -d ${FOLDER} ] || continue
-      ! mountpoint -q ${FOLDER} || continue
-      sudo rm -r $FOLDER || exit 1
-   done
    for f in "$(find -L $ROOTMYBLD/${COLLECTION}/)"; do
       [ "$f" == "$ROOTMYBLD/${COLLECTION}/" ] && break
       rm -i $f
    done
-   rm -dv $ROOTMYBLD/${COLLECTION} || exit 1
+   rm -d $ROOTMYBLD/${COLLECTION} || exit 1
    msg_info "$ROOTMYBLDs/${COLLECTION} cleanup successfully ..."
 }
 find_new_packager () {
@@ -902,57 +906,56 @@ fi
 if [ -z ${DEPOT_OS} ]; then
    error "DEPOT_OS is not set"
 fi
-mkdir -pv $ROOTMYBLD/${COLLECTION}/DEPOT/${DEPOT_OS} || \
+mkdir -p $ROOTMYBLD/${COLLECTION}/DEPOT/${DEPOT_OS} || \
 error "cannot create $ROOTMYBLD/${COLLECTION}/DEPOT/${DEPOT_OS} directory"
 if [ -d ${ROOTDEPOT} ]; then
-  sudo mount --bind --verbose ${ROOTDEPOT}/${DEPOT_OS} $ROOTMYBLD/${COLLECTION}/DEPOT/${DEPOT_OS} || \
-  error "mounting ${ROOTDEPOT}/${DEPOT_OS}"
+   sudo mount --bind ${ROOTDEPOT}/${DEPOT_OS} $ROOTMYBLD/${COLLECTION}/DEPOT/${DEPOT_OS} || \
+   error "mounting ${ROOTDEPOT}/${DEPOT_OS}"
 else
-  error "${ROOTDEPOT} not exist."
+   error "${ROOTDEPOT} not exist."
 fi
-
 MOUNT_POINTS="DEPOT/${DEPOT_OS}"
 
 # Mounting the extra collection if needed
-
 if [ ! -z "${DEPOT_COLLECTION}" ]; then
-   mkdir -pv $ROOTMYBLD/${COLLECTION}/DEPOT/${DEPOT_COLLECTION} || \
+   mkdir -p $ROOTMYBLD/${COLLECTION}/DEPOT/${DEPOT_COLLECTION} || \
    error "cannot create $ROOTMYBLD/${COLLECTION}/DEPOT/${DEPOT_COLLECTION} directory"
-   sudo mount --bind --verbose ${ROOTDEPOT}/${DEPOT_COLLECTION} \
+   sudo mount --bind ${ROOTDEPOT}/${DEPOT_COLLECTION} \
    $ROOTMYBLD/${COLLECTION}/DEPOT/${DEPOT_COLLECTION} || \
    error "mounting ${ROOTDEPOT}/${DEPOT_COLLECTION}"
    if [ -z "${PARAM[0]}" ]; then
       if [ ! -f $ROOTMYBLD/${COLLECTION}/DEPOT/${DEPOT_COLLECTION}/.REPO ]; then
         sudo mkdir -p $ROOTMYBLD/${COLLECTION}/DEPOT/${DEPOT_COLLECTION}
         sudo touch    $ROOTMYBLD/${COLLECTION}/DEPOT/${DEPOT_COLLECTION}/.REPO
+        sudo touch    $ROOTMYBLD/${COLLECTION}/DEPOT/${DEPOT_COLLECTION}/.FILES
+        sudo touch    $ROOTMYBLD/${COLLECTION}/DEPOT/${DEPOT_COLLECTION}/.REPO.zst
+        sudo touch    $ROOTMYBLD/${COLLECTION}/DEPOT/${DEPOT_COLLECTION}/.FILES.zst
       fi
    fi
-MOUNT_POINTS="$MOUNT_POINTS DEPOT/${DEPOT_COLLECTION}"
+   MOUNT_POINTS="$MOUNT_POINTS DEPOT/${DEPOT_COLLECTION}"
 fi
 
 mkdir -p $ROOTMYBLD/${COLLECTION}/LOGS
 if [ -d ${ROOTLOGS} ];then
-  sudo mount --bind --verbose ${ROOTLOGS} $ROOTMYBLD/${COLLECTION}/LOGS || \
-  error "mounting ${ROOTLOGS}"
+   sudo mount --bind ${ROOTLOGS} $ROOTMYBLD/${COLLECTION}/LOGS || \
+   error "mounting ${ROOTLOGS}"
 else
-  error "${ROOTLOGS} not existing"
+   error "${ROOTLOGS} not existing"
 fi
 MOUNT_POINTS="$MOUNT_POINTS LOGS"
 
 mkdir -p $ROOTMYBLD/${COLLECTION}/sources || error "$ROOTMYBLD/${COLLECTION} not existing"
 if [ -d ${ROOTSOURCES} ]; then
-  sudo mount --bind --verbose ${ROOTSOURCES} $ROOTMYBLD/${COLLECTION}/sources || \
-  error "Cannot mount ${ROOTSOURCES}"
+   sudo mount --bind ${ROOTSOURCES} $ROOTMYBLD/${COLLECTION}/sources || \
+   error "Cannot mount ${ROOTSOURCES}"
 else
-  error "${ROOTSOURCES} not existing"
+   error "${ROOTSOURCES} not existing"
 fi
 MOUNT_POINTS="$MOUNT_POINTS sources"
 
 mkdir -p $ROOTMYBLD/${COLLECTION}/$GIT
-
 sudo mount --bind ${GIT_PROJ} $ROOTMYBLD/${COLLECTION}/$GIT || \
 error "Cannot mount ${GIT_PROJ}"
-
 MOUNT_POINTS="$MOUNT_POINTS $GIT"
 
 sudo KERNEL="NONE" LFS="$ROOTMYBLD/${COLLECTION}" DEPOT="/DEPOT" DEVEL="$DEVEL" VERSION="$BRANCH" install-nutyx $QUIET|| \
@@ -964,26 +967,24 @@ remove_all "/${COLLECTION}"
 unset BRANCH DEVEL
 
 if [ ! -z $MANUAL ]; then
-  exit 0
+   exit 0
 fi
 
 # Don't try to commit if no specific package was build
 if [ -z "${PARAM[0]}" ]; then
-  exit 0
+   exit 0
 fi
 echo -n "  Commit ? (y) : "
 answer
-
 cd "${GIT_PROJ}"
-
 if [ -z ${PACKAGES_LIST} ]; then
    echo "commit $COLLECTION/${PARAM[0]}"
    commit $COLLECTION/${PARAM[0]}
 else
    for i in ${PACKAGES_LIST[@]}
    do
-       echo "commit $i"
-       commit "$i"
+      echo "commit $i"
+      commit "$i"
    done
 fi
 exit 0
