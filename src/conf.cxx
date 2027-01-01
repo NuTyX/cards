@@ -69,17 +69,18 @@ void conf::parseConfig(const char c)
 
 				if (pos != std::string::npos) {
 					DU.collection = stripWhiteSpace(dir.substr(pos+1));
-					DU.depot = dir.substr(0,pos);
+					DU.depot = dir;
 				}
 				// TODO find a better solution
-				/*
-				for (auto i : m_dirUrl) {
-					if (i.collection == DU.collection) {
-						found = true;
-						break;
-					}
-				}
-				*/
+				if  (DU.url != "")
+					DU.url = DU.url	+
+					"/" +
+					m_id +
+					"/" +
+					m_arch +
+					"/" +
+					DU.collection;
+
 				if (!found)
 					m_dirUrl.push_back(DU);
 			}
@@ -182,9 +183,7 @@ void conf::add_os()
 				m_release_type;
 		}
 	}
-
 	m_dirUrl.push_back(DU);
-
 	if (!m_url.empty()) {
 		for (auto& i : m_dirUrl) {
 			if (i.url.empty()) {
