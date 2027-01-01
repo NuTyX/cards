@@ -610,7 +610,12 @@ if [ ! -d ${COLLECTION}/.git ]; then
   msg_error "No Git project found in '"$GIT_PROJ/${COLLECTION}"', The '.git' folder doen't exist."
   exit 1
 fi
-
+if [ ! -d "${ROOTDEPOT}/${DEPOT_COLLECTION}" ];then
+   mkdir ${ROOTDEPOT}/${DEPOT_COLLECTION}|| error "Cannot create ${ROOTDEPOT}/${DEPOT_COLLECTION}"
+   for i in .REPO .FILES .REPO.zst .FILES.zst; do
+      touch ${ROOTDEPOT}/${DEPOT_COLLECTION}/$i
+   done
+fi
 if [ "$SYNC" == "yes" ]; then
   rsync_binaries
 fi
@@ -633,21 +638,21 @@ if [ -z "${COLLECTION}" ]; then
 fi
 
 if [ "$COMMIT" == "yes" ]; then
-    commit ${COLLECTION}/${PARAM[0]}
-    exit 0
+   commit ${COLLECTION}/${PARAM[0]}
+   exit 0
 fi
 
 if [ "$GITC" != "no" ]; then
-    cd ${COLLECTION}
-    if [ "${GITC}" == "log" ] || [ "${GITC}" == "diff" ] || \
-	   [ "${GITC}" == "status" ] || [ "${GITC}" == "restore" ]; then
+   cd ${COLLECTION}
+   if [ "${GITC}" == "log" ] || [ "${GITC}" == "diff" ] || \
+   [ "${GITC}" == "status" ] || [ "${GITC}" == "restore" ]; then
       if [ ! -z "${PARAM}" ]; then
          git $GITC ${PARAM}
          exit 0
       fi
-    fi
-    git $GITC
-    exit 0
+   fi
+   git $GITC
+   exit 0
 fi
 if [[ -d "$ROOTMYBLD/${COLLECTION}" && "$CLEANUP" != "yes" ]]; then
   mount | grep /"${BRANCH}/${COLLECTION}"
@@ -908,7 +913,7 @@ if [ -z ${DEPOT_OS} ]; then
 fi
 mkdir -p $ROOTMYBLD/${COLLECTION}/DEPOT/${DEPOT_OS} || \
 error "cannot create $ROOTMYBLD/${COLLECTION}/DEPOT/${DEPOT_OS} directory"
-if [ -d ${ROOTDEPOT} ]; then
+if [ -d ${ROOTDEPOT}/${DEPOT_OS} ]; then
    sudo mount --bind ${ROOTDEPOT}/${DEPOT_OS} $ROOTMYBLD/${COLLECTION}/DEPOT/${DEPOT_OS} || \
    error "mounting ${ROOTDEPOT}/${DEPOT_OS}"
 else
@@ -923,15 +928,6 @@ if [ ! -z "${DEPOT_COLLECTION}" ]; then
    sudo mount --bind ${ROOTDEPOT}/${DEPOT_COLLECTION} \
    $ROOTMYBLD/${COLLECTION}/DEPOT/${DEPOT_COLLECTION} || \
    error "mounting ${ROOTDEPOT}/${DEPOT_COLLECTION}"
-   if [ -z "${PARAM[0]}" ]; then
-      if [ ! -f $ROOTMYBLD/${COLLECTION}/DEPOT/${DEPOT_COLLECTION}/.REPO ]; then
-        sudo mkdir -p $ROOTMYBLD/${COLLECTION}/DEPOT/${DEPOT_COLLECTION}
-        sudo touch    $ROOTMYBLD/${COLLECTION}/DEPOT/${DEPOT_COLLECTION}/.REPO
-        sudo touch    $ROOTMYBLD/${COLLECTION}/DEPOT/${DEPOT_COLLECTION}/.FILES
-        sudo touch    $ROOTMYBLD/${COLLECTION}/DEPOT/${DEPOT_COLLECTION}/.REPO.zst
-        sudo touch    $ROOTMYBLD/${COLLECTION}/DEPOT/${DEPOT_COLLECTION}/.FILES.zst
-      fi
-   fi
    MOUNT_POINTS="$MOUNT_POINTS DEPOT/${DEPOT_COLLECTION}"
 fi
 
